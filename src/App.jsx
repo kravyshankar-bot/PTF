@@ -23,22 +23,20 @@ const fontMono = "'JetBrains Mono', 'SF Mono', Menlo, monospace";
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 const CHAMPIONS = [
-  { code: 'BRA', name: 'Brazil', flag: '🇧🇷', titles: 5, lastWon: 2002, fifaRank: 5, popularPick: 21 },
-  { code: 'GER', name: 'Germany', flag: '🇩🇪', titles: 4, lastWon: 2014, fifaRank: 15, popularPick: 28 },
-  { code: 'ITA', name: 'Italy', flag: '🇮🇹', titles: 4, lastWon: 2006, fifaRank: 9, popularPick: 7 },
-  { code: 'ARG', name: 'Argentina', flag: '🇦🇷', titles: 3, lastWon: 2022, fifaRank: 1, popularPick: 4 },
-  { code: 'FRA', name: 'France', flag: '🇫🇷', titles: 2, lastWon: 2018, fifaRank: 2, popularPick: 8 },
-  { code: 'URU', name: 'Uruguay', flag: '🇺🇾', titles: 2, lastWon: 1950, fifaRank: 14, popularPick: 5 },
-  { code: 'ENG', name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', titles: 1, lastWon: 1966, fifaRank: 4, popularPick: 16 },
-  { code: 'ESP', name: 'Spain', flag: '🇪🇸', titles: 1, lastWon: 2010, fifaRank: 8, popularPick: 11 },
+  { code: 'MCI', name: 'Manchester City', titles: 8, lastWon: 2024, lastFinish: 3, popularPick: 7 },
+  { code: 'LIV', name: 'Liverpool', titles: 1, lastWon: 2020, lastFinish: 1, popularPick: 12 },
+  { code: 'ARS', name: 'Arsenal', titles: 3, lastWon: 2004, lastFinish: 2, popularPick: 15 },
+  { code: 'MUN', name: 'Manchester United', titles: 13, lastWon: 2013, lastFinish: 13, popularPick: 26 },
+  { code: 'CHE', name: 'Chelsea', titles: 5, lastWon: 2017, lastFinish: 6, popularPick: 18 },
+  { code: 'TOT', name: 'Tottenham', titles: 0, lastWon: null, lastFinish: 17, popularPick: 22 },
 ];
 
 const ROUNDS = [
-  { id: 'group', label: 'Group Stage', detail: 'Eliminated before knockouts', historic: '3 of last 8' },
-  { id: 'r16', label: 'Round of 16', detail: 'Out in the first knockout', historic: '5 of last 8' },
-  { id: 'qf', label: 'Quarter Finals', detail: 'The classic stumble', historic: '6 of last 8' },
-  { id: 'sf', label: 'Semi Finals', detail: 'One step from the cup', historic: '4 of last 8' },
-  { id: 'final', label: 'Final', detail: 'They get there. And lose.', historic: '2 of last 8' },
+  { id: 'cl', label: '5th – 7th', detail: 'European nights, just not the big one', historic: 'Every season' },
+  { id: 'mid', label: '8th – 10th', detail: 'Mid-table. No Europe.', historic: 'Once a decade' },
+  { id: 'low', label: '11th – 14th', detail: 'A bad season by any standard', historic: 'Twice since 1992' },
+  { id: 'crisis', label: '15th – 17th', detail: 'Survival football', historic: 'Once since 1992' },
+  { id: 'drop', label: '18th – 20th', detail: 'Relegated. The story of the decade.', historic: 'Never in the PL era' },
 ];
 
 const QUALIFIERS = [
@@ -61,10 +59,16 @@ const QUALIFIERS = [
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const yearsSince = (y) => 2026 - y;
+const droughtLine = (c) =>
+  c.lastWon === null ? 'STILL CHASING THE FIRST' : `${yearsSince(c.lastWon)} YEARS SINCE LAST`;
 
 function generateWagerSVG({ wagerId, country, round, name, company, isStrategic, date }) {
-  const seatMarker = isStrategic ? 'SEATED' : 'LOCKS AT KICKOFF';
+  const seatMarker = isStrategic ? 'SEATED' : 'LOCKS AT FIRST KICKOFF';
   const seatColor = isStrategic ? '#E8B547' : '#7E89A4';
+  const titleLine =
+    country.lastWon === null
+      ? `${country.titles} PL TITLES · STILL CHASING THE FIRST`
+      : `${country.titles} PL ${country.titles === 1 ? 'TITLE' : 'TITLES'} · LAST ${country.lastWon} · ${2026 - country.lastWon} YEARS DRY`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -74,13 +78,13 @@ function generateWagerSVG({ wagerId, country, round, name, company, isStrategic,
   </defs>
   <rect width="1600" height="900" fill="#0B1220"/>
   <rect x="40" y="40" width="1520" height="820" fill="url(#bg)" stroke="#E8B547" stroke-width="1"/>
-  <text x="100" y="130" font-family="'JetBrains Mono', monospace" font-size="20" letter-spacing="3.6" fill="#E8B547">THE WAGER · PREDICT THE FALL · 2026</text>
+  <text x="100" y="130" font-family="'JetBrains Mono', monospace" font-size="20" letter-spacing="3.6" fill="#E8B547">THE WAGER · PREDICT THE FALL · 2026-27</text>
   <text x="1500" y="130" font-family="'JetBrains Mono', monospace" font-size="18" letter-spacing="2" fill="#9C7A30" text-anchor="end">${wagerId}</text>
   <text x="100" y="320" font-family="'JetBrains Mono', monospace" font-size="16" letter-spacing="2" fill="#7E89A4">FALLS</text>
   <text x="100" y="380" font-family="'JetBrains Mono', monospace" font-size="56" letter-spacing="4" fill="#E8B547" font-weight="500">${country.code}</text>
-  <text x="100" y="470" font-family="'Fraunces', 'Times New Roman', serif" font-size="100" fill="#F0EAD9" text-decoration="line-through" style="text-decoration-color:#D54545;text-decoration-thickness:3px">${country.name}</text>
-  <text x="100" y="510" font-family="'JetBrains Mono', monospace" font-size="16" letter-spacing="2" fill="#7E89A4">${country.titles} TITLES · LAST ${country.lastWon} · ${2026 - country.lastWon} YEARS DRY</text>
-  <text x="900" y="320" font-family="'JetBrains Mono', monospace" font-size="16" letter-spacing="2" fill="#7E89A4">AT</text>
+  <text x="100" y="470" font-family="'Fraunces', 'Times New Roman', serif" font-size="92" fill="#F0EAD9" text-decoration="line-through" style="text-decoration-color:#D54545;text-decoration-thickness:3px">${country.name}</text>
+  <text x="100" y="510" font-family="'JetBrains Mono', monospace" font-size="16" letter-spacing="2" fill="#7E89A4">${titleLine}</text>
+  <text x="900" y="320" font-family="'JetBrains Mono', monospace" font-size="16" letter-spacing="2" fill="#7E89A4">FINISHES</text>
   <text x="900" y="430" font-family="'Fraunces', 'Times New Roman', serif" font-size="72" font-style="italic" fill="#E8B547">${round.label}</text>
   <text x="900" y="475" font-family="'JetBrains Mono', monospace" font-size="14" letter-spacing="2" fill="#7E89A4">HISTORIC · ${round.historic.toUpperCase()}</text>
   <line x1="100" y1="740" x2="1500" y2="740" stroke="#3D4D78" stroke-width="1" stroke-dasharray="6,6"/>
@@ -248,9 +252,9 @@ function StepIntro({ onNext, isStrategic }) {
           margin: '0 0 40px',
         }}
       >
-        Every campaign this summer will ask you to pick the winner. We're asking the
-        harder question. Of the eight nations that have ever lifted the trophy, which
-        one falls first? Place your wager. Join us in July.
+        Every campaign this season will ask you to pick the champion. We're asking the
+        harder question. Six clubs have owned the Premier League era. Two of them will miss
+        the top four this year. Pick the one that falls. Place your wager. Join us in May.
       </p>
 
       <div
@@ -264,8 +268,8 @@ function StepIntro({ onNext, isStrategic }) {
         }}
       >
         {[
-          ['01', 'Pick a former champion'],
-          ['02', 'Call the round they exit'],
+          ['01', 'Pick a Big Six contender'],
+          ['02', 'Call where they finish'],
           ['03', 'Collect what your call earns'],
         ].map(([n, t]) => (
           <div key={n} style={{ background: C.surface, padding: '20px 24px' }}>
@@ -284,18 +288,18 @@ function StepIntro({ onNext, isStrategic }) {
             label: 'THE SEAT',
             title: 'The relive table',
             body: isStrategic
-              ? 'A closed-door post-match dinner with Fandi Ahmad. Singapore, late July. Hosted by Elastic. Your seat is held — the wager is for the jersey and the toast at the table.'
-              : 'Twelve places at a closed-door post-match dinner with Fandi Ahmad. Singapore, late July. Hosted by Elastic. Earned by the sharpest call against the room.',
+              ? 'A closed-door post-season dinner with Fandi Ahmad. Singapore, late May 2027. Hosted by Elastic. Your seat is held — the wager is for the jersey and the toast at the table.'
+              : 'Twelve places at a closed-door post-season dinner with Fandi Ahmad. Singapore, late May 2027. Hosted by Elastic. Earned by the sharpest call against the room.',
           },
           {
             label: 'THE KEEPSAKE',
             title: 'A numbered, limited-run jersey',
-            body: 'For everyone who calls the giant and the round. One of thirty. Numbered by your wager ID. Not for sale anywhere.',
+            body: 'For everyone who calls the club and the finish. One of thirty. Numbered by your wager ID. Not for sale anywhere.',
           },
           {
             label: 'THE READ',
             title: 'A weekly C-suite consensus brief',
-            body: 'For everyone who plays. Aggregate of how the regional boardroom is wagering, direct to your inbox through the tournament.',
+            body: 'For everyone who plays. Aggregate of how the regional boardroom is wagering, direct to your inbox through the season.',
           },
         ].map((w, i, arr) => (
           <div
@@ -326,7 +330,7 @@ function StepIntro({ onNext, isStrategic }) {
 
       <PrimaryButton onClick={onNext}>Open the ledger →</PrimaryButton>
       <div style={{ marginTop: 16 }}>
-        <Eyebrow color={C.muted}>90 seconds · Predictions lock at kickoff</Eyebrow>
+        <Eyebrow color={C.muted}>90 seconds · Predictions lock at first kickoff</Eyebrow>
       </div>
     </div>
   );
@@ -351,7 +355,7 @@ function StepChampion({ value, onChange, onNext, onBack }) {
         Which giant <span style={{ fontStyle: 'italic', color: C.amber }}>falls?</span>
       </h2>
       <p style={{ fontFamily: fontBody, color: C.muted, marginBottom: 36, maxWidth: 540 }}>
-        Eight nations have ever lifted the cup. Pick the one you'd bet against this time.
+        Six clubs define the Premier League era. Pick the one you'd bet to miss the top four.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
@@ -380,13 +384,24 @@ function StepChampion({ value, onChange, onNext, onBack }) {
                 if (!selected) e.currentTarget.style.borderColor = C.border;
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                <span style={{ fontSize: 24, lineHeight: 1 }}>{c.flag}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                <span
+                  style={{
+                    fontFamily: fontMono,
+                    fontSize: 14,
+                    color: C.amber,
+                    letterSpacing: '0.16em',
+                    paddingTop: 2,
+                  }}
+                >
+                  {c.code}
+                </span>
                 <span
                   style={{
                     fontFamily: fontDisplay,
                     fontSize: 22,
                     fontWeight: 400,
+                    lineHeight: 1.1,
                     textDecoration: selected ? 'line-through' : 'none',
                     textDecorationColor: C.red,
                     textDecorationThickness: 2,
@@ -397,16 +412,16 @@ function StepChampion({ value, onChange, onNext, onBack }) {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: fontMono, fontSize: 11 }}>
                 <div>
-                  <div style={{ color: C.muted, marginBottom: 4 }}>TITLES</div>
+                  <div style={{ color: C.muted, marginBottom: 4 }}>PL TITLES</div>
                   <div style={{ color: C.text, fontSize: 14 }}>{c.titles}</div>
                 </div>
                 <div>
-                  <div style={{ color: C.muted, marginBottom: 4 }}>LAST LIFT</div>
-                  <div style={{ color: C.text, fontSize: 14 }}>{c.lastWon}</div>
+                  <div style={{ color: C.muted, marginBottom: 4 }}>LAST WON</div>
+                  <div style={{ color: C.text, fontSize: 14 }}>{c.lastWon ?? '—'}</div>
                 </div>
                 <div>
-                  <div style={{ color: C.muted, marginBottom: 4 }}>FIFA</div>
-                  <div style={{ color: C.text, fontSize: 14 }}>#{c.fifaRank}</div>
+                  <div style={{ color: C.muted, marginBottom: 4 }}>LAST PL</div>
+                  <div style={{ color: C.text, fontSize: 14 }}>{c.lastFinish}{c.lastFinish === 1 ? 'st' : c.lastFinish === 2 ? 'nd' : c.lastFinish === 3 ? 'rd' : 'th'}</div>
                 </div>
               </div>
               <div
@@ -420,7 +435,7 @@ function StepChampion({ value, onChange, onNext, onBack }) {
                   letterSpacing: '0.08em',
                 }}
               >
-                {yearsSince(c.lastWon)} YEARS DRY
+                {droughtLine(c)}
               </div>
             </button>
           );
@@ -454,10 +469,10 @@ function StepRound({ champion, value, onChange, onNext, onBack }) {
           color: C.text,
         }}
       >
-        When does <span style={{ fontStyle: 'italic', color: C.amber }}>{c?.name}</span> fall?
+        Where does <span style={{ fontStyle: 'italic', color: C.amber }}>{c?.name}</span> finish?
       </h2>
       <p style={{ fontFamily: fontBody, color: C.muted, marginBottom: 36 }}>
-        The closer you call it, the louder the toast in July. Tiebreaker on exit round.
+        The further down you call them, the louder the toast in May. Tiebreaker on final position.
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -647,7 +662,7 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
           color: C.text,
         }}
       >
-        Locked in. <span style={{ fontStyle: 'italic', color: C.amber }}>See you in July.</span>
+        Locked in. <span style={{ fontStyle: 'italic', color: C.amber }}>See you in May.</span>
       </h2>
 
       {/* Wager ticket */}
@@ -676,7 +691,7 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
         </div>
 
         <div style={{ fontFamily: fontMono, fontSize: 11, color: C.amber, letterSpacing: '0.18em', marginBottom: 20 }}>
-          THE WAGER · PREDICT THE FALL · {new Date().getFullYear()}
+          THE WAGER · PREDICT THE FALL · 2026-27
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, alignItems: 'end' }}>
@@ -684,13 +699,22 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
             <div style={{ fontFamily: fontMono, fontSize: 10, color: C.muted, letterSpacing: '0.1em', marginBottom: 8 }}>
               FALLS
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <span style={{ fontSize: 44, lineHeight: 1 }}>{c.flag}</span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+              <span
+                style={{
+                  fontFamily: fontMono,
+                  fontSize: 22,
+                  color: C.amber,
+                  letterSpacing: '0.18em',
+                }}
+              >
+                {c.code}
+              </span>
               <div>
                 <div
                   style={{
                     fontFamily: fontDisplay,
-                    fontSize: 36,
+                    fontSize: 34,
                     color: C.text,
                     textDecoration: 'line-through',
                     textDecorationColor: C.red,
@@ -701,14 +725,15 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
                   {c.name}
                 </div>
                 <div style={{ fontFamily: fontMono, fontSize: 11, color: C.muted, marginTop: 6 }}>
-                  {c.titles} TITLES · LAST 1{c.lastWon.toString()[1]}{c.lastWon.toString().slice(2)}
+                  {c.titles} PL {c.titles === 1 ? 'TITLE' : 'TITLES'}
+                  {c.lastWon ? ` · LAST ${c.lastWon}` : ' · NEVER IN PL ERA'}
                 </div>
               </div>
             </div>
           </div>
           <div>
             <div style={{ fontFamily: fontMono, fontSize: 10, color: C.muted, letterSpacing: '0.1em', marginBottom: 8 }}>
-              AT
+              FINISHES
             </div>
             <div style={{ fontFamily: fontDisplay, fontSize: 32, color: C.amber, fontStyle: 'italic', lineHeight: 1 }}>
               {r.label}
@@ -730,7 +755,7 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
         >
           <span>{profile.name?.toUpperCase()} · {profile.company?.toUpperCase()}</span>
           <span style={{ color: isStrategic ? C.amber : C.muted }}>
-            {isStrategic ? 'SEATED' : 'LOCKS AT KICKOFF'}
+            {isStrategic ? 'SEATED' : 'LOCKS AT FIRST KICKOFF'}
           </span>
         </div>
       </div>
@@ -749,13 +774,23 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
                   <span style={{ fontFamily: fontMono, fontSize: 11, color: C.muted, width: 20 }}>
                     0{i + 1}
                   </span>
-                  <span style={{ fontSize: 18 }}>{cc.flag}</span>
+                  <span
+                    style={{
+                      fontFamily: fontMono,
+                      fontSize: 12,
+                      color: C.amber,
+                      letterSpacing: '0.14em',
+                      width: 42,
+                    }}
+                  >
+                    {cc.code}
+                  </span>
                   <span
                     style={{
                       fontFamily: fontBody,
                       fontSize: 14,
                       color: isMine ? C.amber : C.text,
-                      width: 120,
+                      width: 160,
                     }}
                   >
                     {cc.name}
@@ -783,7 +818,7 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
             })}
         </div>
         <div style={{ marginTop: 16, fontFamily: fontMono, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
-          AGGREGATE OF 247 WAGERS PLACED · UPDATES UNTIL KICKOFF
+          AGGREGATE OF 247 WAGERS PLACED · UPDATES UNTIL FIRST KICKOFF
         </div>
       </div>
 
@@ -799,7 +834,7 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
               The weekly read
             </div>
             <div style={{ fontFamily: fontBody, fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 18 }}>
-              Aggregate of how the C-suite is wagering. Sent every Monday through the tournament.
+              Aggregate of how the C-suite is wagering. Sent every Monday through the season.
             </div>
             <div style={{ fontFamily: fontDisplay, fontSize: 18, color: C.text, marginBottom: 6, lineHeight: 1.3 }}>
               The wager certificate
@@ -818,16 +853,16 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
                 The relive table
               </div>
               <div style={{ fontFamily: fontMono, fontSize: 10, color: C.amber, letterSpacing: '0.1em', marginBottom: 8 }}>
-                SINGAPORE · LATE JULY · HELD FOR YOU
+                SINGAPORE · LATE MAY 2027 · HELD FOR YOU
               </div>
               <div style={{ fontFamily: fontBody, fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 18 }}>
-                Fandi Ahmad analysing the final, hosted by Elastic. Calendar invite to follow.
+                Fandi Ahmad analysing the season, hosted by Elastic. Calendar invite to follow.
               </div>
               <div style={{ fontFamily: fontDisplay, fontSize: 18, color: C.text, marginBottom: 4, lineHeight: 1.3 }}>
                 The jersey
               </div>
               <div style={{ fontFamily: fontMono, fontSize: 10, color: C.amber, letterSpacing: '0.1em', marginBottom: 8 }}>
-                IF YOU CALL THE GIANT AND THE ROUND
+                IF YOU CALL THE CLUB AND THE FINISH
               </div>
               <div style={{ fontFamily: fontBody, fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 18 }}>
                 Yours numbered. Presented at the table.
@@ -854,16 +889,16 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
                 ONE OF 30 · NUMBERED TO YOUR WAGER
               </div>
               <div style={{ fontFamily: fontBody, fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 18 }}>
-                If your giant falls in your called round. Not for sale anywhere.
+                If your club finishes in your called bucket. Not for sale anywhere.
               </div>
               <div style={{ fontFamily: fontDisplay, fontSize: 18, color: C.text, marginBottom: 4, lineHeight: 1.3 }}>
                 The relive table
               </div>
               <div style={{ fontFamily: fontMono, fontSize: 10, color: C.amber, letterSpacing: '0.1em', marginBottom: 8 }}>
-                12 SEATS · SINGAPORE · LATE JULY
+                12 SEATS · SINGAPORE · LATE MAY 2027
               </div>
               <div style={{ fontFamily: fontBody, fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
-                Closed-door dinner with Fandi Ahmad analysing the final. Hosted by Elastic, for the sharpest call against the room.
+                Closed-door dinner with Fandi Ahmad analysing the season. Hosted by Elastic, for the sharpest call against the room.
               </div>
             </div>
           )}
@@ -883,12 +918,12 @@ function StepConfirm({ champion, round, profile, onReset, isStrategic }) {
         <Eyebrow>What happens next</Eyebrow>
         <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
           {[
-            ['Kickoff', 'Predictions lock. Leaderboard goes live.'],
-            ['Group stage', 'Weekly read on how the room is wagering. Direct to your inbox.'],
-            ['Knockouts', 'Wagers start to bust. We track yours in real time.'],
-            ['Post-final', isStrategic
-              ? 'The relive table. Calendar invite incoming. Fandi Ahmad on the final, hosted by Elastic in Singapore, late July.'
-              : 'Your invite to the relive table. Fandi Ahmad breaks down the final. Hosted by Elastic in Singapore, late July.'],
+            ['First kickoff', 'Predictions lock. Leaderboard goes live.'],
+            ['Autumn', 'Monthly read on how the room is wagering. Direct to your inbox.'],
+            ['Winter window', 'Transfer noise reshapes the wagers. We track yours in real time.'],
+            ['Final day', isStrategic
+              ? 'The relive table. Calendar invite incoming. Fandi Ahmad on the season, hosted by Elastic in Singapore, late May 2027.'
+              : 'Your invite to the relive table. Fandi Ahmad breaks down the season. Hosted by Elastic in Singapore, late May 2027.'],
           ].map(([t, d], i) => (
             <div key={t} style={{ display: 'flex', gap: 14 }}>
               <span style={{ fontFamily: fontMono, fontSize: 11, color: C.amber }}>0{i + 1}</span>
@@ -1078,8 +1113,8 @@ export default function PredictTheFall() {
           letterSpacing: '0.1em',
         }}
       >
-        <span>YOUNION × ELASTIC · POC · NOT AFFILIATED WITH FIFA OR ANY OFFICIAL BODY</span>
-        <span>SINGAPORE · 2026</span>
+        <span>YOUNION × ELASTIC · POC · NOT AFFILIATED WITH THE PREMIER LEAGUE OR ANY OFFICIAL BODY</span>
+        <span>SINGAPORE · 2026-27</span>
       </div>
     </div>
   );
